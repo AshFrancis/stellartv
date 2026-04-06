@@ -43,19 +43,25 @@ session.headers['Content-Type'] = 'application/json'
 # Optional: stellar-sdk for op type decoding
 try:
     from stellar_sdk import TransactionEnvelope as _TE
-    from stellar_sdk import operation as _ops
+    from stellar_sdk import FeeBumpTransactionEnvelope as _FBTE
 
     _CATEGORY_MAP = {
+        # Payments
         'Payment': 'payment',
         'PathPaymentStrictReceive': 'payment',
         'PathPaymentStrictSend': 'payment',
+        # DEX
         'ManageSellOffer': 'dex',
         'ManageBuyOffer': 'dex',
         'CreatePassiveSellOffer': 'dex',
+        'LiquidityPoolDeposit': 'dex',
+        'LiquidityPoolWithdraw': 'dex',
+        # Smart contracts
         'InvokeHostFunction': 'contract',
         'UploadContractWasm': 'contract',
         'RestoreFootprint': 'contract',
         'ExtendFootprintTTL': 'contract',
+        # Account / balance management
         'CreateAccount': 'account',
         'SetOptions': 'account',
         'ChangeTrust': 'account',
@@ -63,26 +69,54 @@ try:
         'AccountMerge': 'account',
         'SetTrustLineFlags': 'account',
         'Clawback': 'account',
+        'ClawbackClaimableBalance': 'account',
+        'CreateClaimableBalance': 'account',
+        'ClaimClaimableBalance': 'account',
+        'ManageData': 'account',
+        'BumpSequence': 'account',
+        'RevokeSponsorship': 'account',
+        'BeginSponsoringFutureReserves': 'account',
+        'EndSponsoringFutureReserves': 'account',
     }
 
     _NETWORK = 'Public Global Stellar Network ; September 2015'
 
+    _decode_errors    = 0
+    _unknown_op_types = {}
+
     def decode_tx(xdr_str):
-        """Returns (category, op_count) for a transaction envelope."""
+        """Returns (category, op_count) for a transaction envelope XDR string."""
+        global _decode_errors
+        if not xdr_str:
+            return 'other', 0
         try:
-            te = _TE.from_xdr(xdr_str, _NETWORK)
-            # Handle fee bump transactions (inner tx holds the operations)
-            tx = te.transaction
-            if hasattr(tx, 'inner_transaction_envelope'):
-                tx = tx.inner_transaction_envelope.transaction
+            # Try classic transaction first; fee bump (envelope type 5) needs a
+            # different class — that was causing most 'other' categorisations.
+            try:
+                te = _TE.from_xdr(xdr_str, _NETWORK)
+                tx = te.transaction
+            except ValueError as e:
+                if 'EnvelopeType: 5' not in str(e):
+                    raise
+                fbe = _FBTE.from_xdr(xdr_str, _NETWORK)
+                tx  = fbe.transaction.inner_transaction_envelope.transaction
+
             ops_list = tx.operations
             n = len(ops_list)
             for op in ops_list:
-                cat = _CATEGORY_MAP.get(type(op).__name__)
+                name = type(op).__name__
+                cat  = _CATEGORY_MAP.get(name)
                 if cat:
                     return cat, n
+                if name not in _unknown_op_types:
+                    _unknown_op_types[name] = 0
+                    print(f'decode_tx: unknown op type "{name}"', flush=True)
+                _unknown_op_types[name] += 1
             return 'other', n
-        except Exception:
+        except Exception as e:
+            _decode_errors += 1
+            if _decode_errors <= 5 or _decode_errors % 500 == 0:
+                print(f'decode_tx error #{_decode_errors}: {type(e).__name__}: {e}', flush=True)
             return 'other', 0
 
     print('stellar-sdk found — op categorisation enabled', flush=True)
