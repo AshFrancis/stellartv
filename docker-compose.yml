@@ -1,0 +1,37 @@
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: stellartv-redis
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  horizon-tracker:
+    build:
+      context: ./tracker
+    container_name: horizon-tracker
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment:
+      STELLAR_RPC_URL: ${STELLAR_RPC_URL:-https://rpc.ankr.com/stellar_soroban}
+      STELLAR_RPC_URL_2: ${STELLAR_RPC_URL_2:-https://soroban-rpc.mainnet.stellar.gateway.fm}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./web
+    container_name: stellartv-web
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment:
+      REDIS_URL: redis://redis:6379
+      PORT: 8080
+    ports:
+      - "127.0.0.1:8082:8080"
+    restart: unless-stopped
