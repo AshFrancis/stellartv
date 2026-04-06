@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <title>StellarTV</title>
+    <style>
+        :root {
+            --bg:    #06060f;
+            --sf1:   #0c0c1e;
+            --sf2:   #111128;
+            --sf3:   #18183a;
+            --bd:    rgba(255,255,255,0.07);
+            --bd-hi: rgba(255,255,255,0.16);
+            --t1: #eeeef8;
+            --t2: #6060a0;
+            --t3: #36366a;
+
+            --live:    #22d3ee;
+            --blue:    #5b8ef5;
+            --gold:    #e8a53a;
+            --violet:  #9b72f0;
+            --green:   #3ec98a;
+            --orange:  #e87a4a;
+
+            --pay:  #5b8ef5;
+            --dex:  #e8a53a;
+            --ctr:  #9b72f0;
+            --acc:  #3ec98a;
+            --fail: #e87a4a;
+            --oth:  #1e1e40;
+
+            --ui:   'Chakra Petch', system-ui, sans-serif;
+            --mono: 'JetBrains Mono', 'Fira Code', monospace;
+            --r-sm: 6px;
+            --r-md: 10px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html, body {
+            height: 100vh;
+            overflow: hidden;
+            scrollbar-color: var(--sf3) transparent;
+            scrollbar-width: thin;
+        }
+
+        body {
+            font-family: var(--ui);
+            background-color: var(--bg);
+            background-image:
+                radial-gradient(ellipse 80% 55% at 10% 80%, rgba(91,142,245,.055) 0%, transparent 55%),
+                radial-gradient(ellipse 55% 40% at 90% 10%, rgba(155,114,240,.05) 0%, transparent 55%),
+                radial-gradient(ellipse 40% 50% at 55% 110%, rgba(34,211,238,.03) 0%, transparent 50%);
+            color: var(--t1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ── Header ─────────────────────────────────────────────────────── */
+
+        .header {
+            height: 52px;
+            flex-shrink: 0;
+            border-bottom: 1px solid var(--bd);
+            background: rgba(6,6,15,0.85);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            padding: 0 1.4rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: .85rem;
+            flex-shrink: 0;
+        }
+
+        .brand-name {
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: .04em;
+            background: linear-gradient(100deg, var(--live) 0%, var(--blue) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .pulse-ring {
+            width: 9px; height: 9px;
+            border-radius: 50%;
+            background: var(--live);
+            box-shadow: 0 0 0 0 rgba(34,211,238,.45);
+            animation: ring 2.2s ease-out infinite;
+        }
+        @keyframes ring {
+            0%   { box-shadow: 0 0 0 0   rgba(34,211,238,.45); }
+            70%  { box-shadow: 0 0 0 7px rgba(34,211,238,0); }
+            100% { box-shadow: 0 0 0 0   rgba(34,211,238,0); }
+        }
+
+        .header-kpis {
+            display: flex;
+            gap: 0;
+            align-items: stretch;
+        }
+
+        .kpi {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            justify-content: center;
+            padding: 0 1.2rem;
+            border-left: 1px solid var(--bd);
+            min-width: 90px;
+        }
+
+        .kpi-label {
+            font-size: .58rem;
+            font-weight: 600;
+            letter-spacing: .1em;
+            color: var(--t2);
+            text-transform: uppercase;
+            line-height: 1;
+            margin-bottom: 3px;
+        }
+
+        .kpi-value {
+            font-family: var(--mono);
+            font-size: .95rem;
+            font-weight: 600;
+            color: var(--t1);
+            line-height: 1;
+        }
+
+        .kpi-value.hi-tps  { color: var(--blue); }
+        .kpi-value.hi-ops  { color: var(--gold); }
+        .kpi-value.hi-led  { color: var(--live); }
+
+        /* ── Shared panel chrome ─────────────────────────────────────────── */
+
+        .main {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .panel-hd {
+            height: 30px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 .9rem;
+            border-bottom: 1px solid var(--bd);
+            background: rgba(17,17,40,.6);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+
+        .panel-title {
+            font-size: .62rem;
+            font-weight: 700;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            color: var(--t2);
+        }
+
+        .panel-aside {
+            display: flex;
+            align-items: center;
+            gap: .6rem;
+            font-size: .58rem;
+            color: var(--t3);
+        }
+
+        /* ── Ledger cards ────────────────────────────────────────────────── */
+
+        .cards-panel {
+            flex-shrink: 0;
+            border-bottom: 1px solid var(--bd);
+        }
+
+        .cards-scroll {
+            padding: .6rem .9rem;
+            overflow: hidden;
+        }
+
+        .cards-row {
+            display: flex;
+            flex-direction: row-reverse;
+            gap: .55rem;
+            overflow: hidden;
+        }
+
+        .ledger-card {
+            flex-shrink: 0;
+            width: 144px;
+            background: linear-gradient(135deg, rgba(255,255,255,.035), rgba(255,255,255,.01));
+            border: 1px solid var(--bd);
+            border-radius: var(--r-md);
+            padding: .55rem .7rem .5rem;
+            cursor: default;
+            transition: border-color .4s, box-shadow .4s;
+            animation: cardSlide .35s cubic-bezier(.16,1,.3,1);
+        }
+        .ledger-card.latest {
+            border-color: rgba(34,211,238,.35);
+            box-shadow: 0 0 18px rgba(34,211,238,.1), inset 0 0 18px rgba(34,211,238,.03);
+        }
+        @keyframes cardSlide {
+            from { opacity: 0; transform: translateX(24px); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+
+        .c-seq  {
+            font-family: var(--mono);
+            font-size: .8rem;
+            font-weight: 600;
+            color: var(--t1);
+            margin-bottom: .35rem;
+        }
+        .c-bar  { height: 2px; background: rgba(255,255,255,.08); border-radius: 2px; margin-bottom: .35rem; overflow: hidden; }
+        .c-fill { height: 100%; border-radius: 2px; background: var(--live); transition: width .3s; }
+        .c-row  { display: flex; gap: .65rem; font-size: .68rem; margin-bottom: .15rem; font-family: var(--mono); }
+        .c-txs  { color: var(--blue); }
+        .c-ops  { color: var(--gold); }
+        .c-foot { display: flex; justify-content: space-between; font-size: .58rem; color: var(--t3); margin-top: .2rem; }
+        .c-fail { color: var(--orange); }
+        .c-age  { font-family: var(--mono); }
+
+        /* ── Charts row ──────────────────────────────────────────────────── */
+
+        .charts-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            height: 140px;
+            flex-shrink: 0;
+            border-bottom: 1px solid var(--bd);
+        }
+
+        .chart-block {
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid var(--bd);
+            min-width: 0;
+        }
+        .chart-block:last-child { border-right: none; }
+
+        .chart-canvas-area {
+            flex: 1;
+            position: relative;
+            min-height: 0;
+            overflow: hidden;
+        }
+        .chart-canvas-area canvas {
+            position: absolute;
+            inset: 0;
+            display: block;
+        }
+
+        .live-pip {
+            display: inline-block;
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: var(--live);
+            margin-right: 4px;
+            animation: ring 2.2s ease-out infinite;
+        }
+
+        .chart-legend {
+            display: flex;
+            gap: .45rem;
+            font-size: .58rem;
+        }
+        .cleg {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-weight: 600;
+            letter-spacing: .04em;
+            color: var(--t2);
+        }
+        .cleg::before {
+            content: '';
+            display: block;
+            width: 14px; height: 2px;
+            border-radius: 1px;
+        }
+        .cleg-tps::before { background: var(--green); }
+        .cleg-ops::before { background: var(--gold); }
+
+        /* ── Bottom split ────────────────────────────────────────────────── */
+
+        .bottom {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            flex: 1;
+            min-height: 0;
+        }
+
+        /* ── TX grid ─────────────────────────────────────────────────────── */
+
+        .tx-panel {
+            border-right: 1px solid var(--bd);
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        .tx-wrap {
+            flex: 1;
+            padding: .7rem;
+            min-height: 0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .tx-grid {
+            display: grid;
+            gap: 3px;
+            overflow: hidden;
+        }
+
+        .tx-block {
+            border-radius: 4px;
+            cursor: default;
+            transition: filter .12s, opacity .12s;
+        }
+        .tx-block:hover { filter: brightness(1.7) saturate(1.2); }
+
+        /* Group exit — rise up and dissolve */
+        .tx-block.block-exit {
+            animation: txExit .28s cubic-bezier(.4,0,1,1) both;
+        }
+        @keyframes txExit {
+            from { opacity: 1; transform: scale(1) translateY(0); }
+            to   { opacity: 0; transform: scale(.78) translateY(-7px); }
+        }
+
+        /* Group entrance — emerge from below, staggered */
+        .tx-block.block-enter {
+            opacity: 0;
+            animation: txEnter .45s cubic-bezier(.16,1,.3,1) both;
+        }
+        @keyframes txEnter {
+            from { opacity: 0; transform: scale(.65) translateY(8px); }
+            to   { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        /* Init (no stagger) */
+        .tx-block.block-init {
+            animation: txFadeIn .6s ease both;
+        }
+        @keyframes txFadeIn {
+            from { opacity: 0; }
+            to   { opacity: 1; }
+        }
+
+        /* Category colours */
+        .tx-block.payment  { background: var(--pay); }
+        .tx-block.dex      { background: var(--dex); }
+        .tx-block.contract { background: var(--ctr); }
+        .tx-block.account  { background: var(--acc); }
+        .tx-block.failed   { background: var(--fail); }
+        .tx-block.other    { background: var(--oth); }
+
+        .tx-legend {
+            display: flex;
+            gap: .55rem;
+            font-size: .6rem;
+            color: var(--t2);
+        }
+        .tleg {
+            display: flex;
+            align-items: center;
+            gap: .25rem;
+        }
+        .tleg-dot {
+            width: 7px; height: 7px;
+            border-radius: 2px;
+            flex-shrink: 0;
+        }
+
+        /* ── Feed ────────────────────────────────────────────────────────── */
+
+        .feed-panel {
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        .event-log {
+            flex: 1;
+            overflow-y: auto;
+            padding: .35rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            scrollbar-color: var(--sf3) transparent;
+            scrollbar-width: thin;
+        }
+
+        .event {
+            padding: .32rem .55rem;
+            background: rgba(255,255,255,.025);
+            border: 1px solid var(--bd);
+            border-radius: var(--r-sm);
+            font-size: .65rem;
+            flex-shrink: 0;
+            animation: feedIn .15s ease both;
+        }
+        @keyframes feedIn {
+            from { opacity: 0; transform: translateX(5px); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+
+        .ev-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: .08rem;
+        }
+
+        .badge {
+            font-size: .55rem;
+            font-weight: 700;
+            letter-spacing: .07em;
+            padding: .07rem .3rem;
+            border-radius: 3px;
+        }
+        .badge.LEDGER { background: rgba(34,211,238,.12);  color: var(--live); }
+        .badge.PAY    { background: rgba(91,142,245,.12);  color: var(--blue); }
+        .badge.DEX    { background: rgba(232,165,58,.12);  color: var(--gold); }
+        .badge.CTR    { background: rgba(155,114,240,.12); color: var(--violet); }
+        .badge.ACC    { background: rgba(62,201,138,.12);  color: var(--green); }
+        .badge.FAIL   { background: rgba(232,122,74,.12);  color: var(--orange); }
+        .badge.OTH    { background: rgba(80,80,120,.18);   color: var(--t2); }
+
+        .ev-time { font-family: var(--mono); font-size: .58rem; color: var(--t3); }
+        .ev-body { color: var(--t2); font-size: .62rem; }
+        .ev-body em { font-style: normal; color: var(--t1); font-family: var(--mono); }
+
+        /* ── Tooltip ─────────────────────────────────────────────────────── */
+
+        .tooltip {
+            position: fixed;
+            display: none;
+            z-index: 200;
+            background: var(--sf2);
+            border: 1px solid var(--bd-hi);
+            border-radius: var(--r-md);
+            padding: .55rem .8rem;
+            font-size: .68rem;
+            pointer-events: none;
+            box-shadow: 0 8px 32px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.04);
+            white-space: nowrap;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+        .tooltip.show { display: block; }
+        .tt-cat { font-weight: 700; margin-bottom: .28rem; font-size: .7rem; }
+        .tt-row { color: var(--t2); margin-bottom: .1rem; font-size: .62rem; display: flex; gap: .3rem; }
+        .tt-label { color: var(--t2); min-width: 52px; }
+        .tt-row span:last-child { color: var(--t1); font-family: var(--mono); }
+
+        /* ── Disconnected overlay ────────────────────────────────────────── */
+
+        .disconnected {
+            display: none;
+            position: fixed; inset: 0;
+            background: rgba(6,6,15,.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            justify-content: center;
+            align-items: center;
+            z-index: 300;
+        }
+        .disconnected.show { display: flex; }
+        .disc-box {
+            background: var(--sf2);
+            border: 1px solid var(--bd-hi);
+            border-radius: var(--r-md);
+            padding: 2rem 2.5rem;
+            text-align: center;
+        }
+        .disc-box h2 { color: var(--orange); margin-bottom: .5rem; letter-spacing: .04em; }
+        .disc-box p  { color: var(--t2); font-size: .82rem; }
+
+        /* ── Responsive ──────────────────────────────────────────────────── */
+
+        @media (max-width: 1100px) {
+            .kpi { padding: 0 .8rem; min-width: 72px; }
+            .kpi-value { font-size: .85rem; }
+            .kpi-label { font-size: .55rem; }
+        }
+
+        @media (max-width: 900px) {
+            /* Collapse charts to 2 */
+            .charts-row { grid-template-columns: 1fr 1fr; }
+            #wrap-led { display: none; }
+            .chart-block:last-child { display: none; }
+
+            /* Stack feed below tx grid */
+            .bottom {
+                grid-template-columns: 1fr;
+                grid-template-rows: 1fr 220px;
+            }
+            .tx-panel { border-right: none; border-bottom: 1px solid var(--bd); }
+
+            /* Slim header */
+            .header { padding: 0 .9rem; gap: .9rem; }
+            .kpi:last-child { display: none; }
+        }
+
+        @media (max-width: 640px) {
+            .charts-row { display: none; }
+            .cards-scroll { padding: .45rem .7rem; }
+            .header-kpis { gap: 0; }
+            .kpi { padding: 0 .65rem; min-width: 60px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+    <div class="header-brand">
+        <svg style="height:24px;flex-shrink:0" viewBox="0 0 481.13 426.61" xmlns="http://www.w3.org/2000/svg"><path fill="#fff" d="M325.38,174.91l-28.46,14.5-137.43,70c-.46-3.54-.7-7.12-.7-10.69.06-45.22,36.76-81.82,81.98-81.76,13.94.02,27.64,3.6,39.81,10.39l16.29-8.3,2.43-1.24c-44.7-32.44-107.23-22.51-139.67,22.19-12.4,17.08-19.07,37.65-19.07,58.75,0,2.55.1,5.08.29,7.61.55,7.32-3.34,14.25-9.88,17.58l-8.59,4.38v20.43l25.29-12.89,8.19-4.18,8.07-4.11,144.88-73.82,16.28-8.29,33.65-17.15v-20.42l-33.36,17.02Z"/><path fill="#fff" d="M358.74,198.75l-186.58,95-16.28,8.31-33.5,17.07v20.41l33.27-16.95,28.46-14.5,137.57-70.1c.47,3.57.7,7.16.7,10.76-.03,45.22-36.71,81.85-81.92,81.82-14,0-27.77-3.61-39.99-10.46l-1,.53-17.66,9c44.69,32.45,107.23,22.52,139.67-22.17,12.39-17.07,19.07-37.62,19.08-58.72,0-2.57-.1-5.14-.29-7.68-.55-7.31,3.34-14.24,9.87-17.58l8.6-4.38v-20.36Z"/><path fill="#fff" d="M444.1,70.85h-155.03l36.01-62.38-14.67-8.47-40.9,70.85h-57.87L170.72,0l-14.67,8.47,36.01,62.38H37.03C16.58,70.85,0,87.43,0,107.88v281.7c0,20.45,16.58,37.03,37.03,37.03h407.06c20.45,0,37.03-16.58,37.03-37.03V107.88c0-20.45-16.58-37.03-37.03-37.03ZM461.13,369.58c0,20.45-16.58,37.03-37.03,37.03H57.03c-20.45,0-37.03-16.58-37.03-37.03V127.88c0-20.45,16.58-37.03,37.03-37.03h146.58l.44.76,1.32-.76h70.39l1.32.76.44-.76h146.58c20.45,0,37.03,16.58,37.03,37.03v241.7Z"/></svg>
+        <div class="pulse-ring"></div>
+        <span class="brand-name">StellarTV</span>
+    </div>
+    <div class="header-kpis">
+        <div class="kpi">
+            <span class="kpi-label">Ledger</span>
+            <span class="kpi-value hi-led" id="s-ledger">—</span>
+        </div>
+        <div class="kpi">
+            <span class="kpi-label">TPS</span>
+            <span class="kpi-value hi-tps" id="s-tps">0.0</span>
+        </div>
+        <div class="kpi">
+            <span class="kpi-label">OPS / s</span>
+            <span class="kpi-value hi-ops" id="s-ops">0.0</span>
+        </div>
+        <div class="kpi">
+            <span class="kpi-label">avg tx/block</span>
+            <span class="kpi-value" id="s-txs">—</span>
+        </div>
+    </div>
+</div>
+
+<div class="main">
+
+    <!-- Ledger cards -->
+    <div class="cards-panel">
+        <div class="panel-hd">
+            <span class="panel-title">Recent Blocks</span>
+            <div class="panel-aside">
+                <span>← older</span>
+                <span>newer →</span>
+            </div>
+        </div>
+        <div class="cards-scroll">
+            <div class="cards-row" id="cards-row"></div>
+        </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="charts-row">
+
+        <div class="chart-block">
+            <div class="panel-hd">
+                <span class="panel-title">Network Activity</span>
+                <div class="chart-legend">
+                    <span class="cleg cleg-tps">TPS</span>
+                    <span class="cleg cleg-ops">OPS/s</span>
+                </div>
+            </div>
+            <div class="chart-canvas-area" id="wrap-tps">
+                <canvas id="chart-tps"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-block">
+            <div class="panel-hd">
+                <span class="panel-title">TX Types</span>
+                <span class="live-pip"></span>
+            </div>
+            <div class="chart-canvas-area" id="wrap-cat">
+                <canvas id="chart-cat"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-block">
+            <div class="panel-hd">
+                <span class="panel-title">Block Throughput</span>
+                <span class="live-pip"></span>
+            </div>
+            <div class="chart-canvas-area" id="wrap-led">
+                <canvas id="chart-led"></canvas>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- TX grid + feed -->
+    <div class="bottom">
+
+        <div class="tx-panel">
+            <div class="panel-hd">
+                <span class="panel-title">Transactions</span>
+                <div class="tx-legend">
+                    <div class="tleg"><div class="tleg-dot" style="background:var(--pay)"></div>Payment</div>
+                    <div class="tleg"><div class="tleg-dot" style="background:var(--dex)"></div>DEX</div>
+                    <div class="tleg"><div class="tleg-dot" style="background:var(--ctr)"></div>Contract</div>
+                    <div class="tleg"><div class="tleg-dot" style="background:var(--acc)"></div>Account</div>
+                    <div class="tleg"><div class="tleg-dot" style="background:var(--fail)"></div>Failed</div>
+                    <div class="tleg"><div class="tleg-dot" style="background:var(--oth);border:1px solid var(--t3)"></div>Other</div>
+                </div>
+            </div>
+            <div class="tx-wrap">
+                <div class="tx-grid" id="tx-grid"></div>
+            </div>
+        </div>
+
+        <div class="feed-panel">
+            <div class="panel-hd">
+                <span class="panel-title">Live Feed</span>
+                <span class="panel-aside" id="feed-count">0 events</span>
+            </div>
+            <div class="event-log" id="event-log"></div>
+        </div>
+
+    </div>
+</div>
+
+<div class="tooltip" id="tooltip">
+    <div class="tt-cat" id="tt-cat"></div>
+    <div class="tt-row"><span id="tt-l1" class="tt-label"></span><span id="tt-v1"></span></div>
+    <div class="tt-row"><span id="tt-l2" class="tt-label"></span><span id="tt-v2"></span></div>
+    <div class="tt-row" id="tt-row3"><span id="tt-l3" class="tt-label"></span><span id="tt-v3"></span></div>
+</div>
+
+<div class="disconnected" id="disconnected">
+    <div class="disc-box">
+        <h2>Disconnected</h2>
+        <p>Attempting to reconnect…</p>
+    </div>
+</div>
+
+<script>
+// ── Constants ──────────────────────────────────────────────────────
+
+let   MAX_CARDS = 10;
+const MAX_FEED  = 60;
+let   MAX_BLOCKS = 300;
+
+const CAT_COLORS = {
+    payment:  '#5b8ef5',
+    dex:      '#e8a53a',
+    contract: '#9b72f0',
+    account:  '#3ec98a',
+    failed:   '#e87a4a',
+    other:    '#1e1e40',
+};
+const CAT_LABELS = {
+    payment:'PAY', dex:'DEX', contract:'CTR', account:'ACC', failed:'FAIL', other:'OTH',
+};
+
+// ── State ──────────────────────────────────────────────────────────
+
+let cards         = [];   // {seq,txs,failed,ops,timestamp}
+let blocks        = [];   // {category,hash} — currently displayed
+let txMeta        = new Map();
+let feedCount     = 0;
+let maxTxsInWin   = 1;
+
+// Group-based batch animation
+let batchLedger   = null;  // seq we're collecting for
+let pendingBatch  = [];    // tx events for batchLedger
+let batchTimer    = null;
+
+// Charts
+const TPS_LEN  = 60;
+let tpsHistory = [];  // {tps, ops}
+
+// ── DOM ────────────────────────────────────────────────────────────
+
+const cardsRow = document.getElementById('cards-row');
+const txGrid   = document.getElementById('tx-grid');
+const eventLog = document.getElementById('event-log');
+const tooltip  = document.getElementById('tooltip');
+
+// ── Card count (fills width at any resolution) ─────────────────────
+
+function updateMaxCards() {
+    const scroll = document.querySelector('.cards-scroll');
+    if (!scroll) return;
+    const W = scroll.clientWidth - 32; // 16px padding each side
+    // card width 144px + gap ~9px ≈ 153px per slot
+    const n = Math.max(4, Math.floor(W / 153));
+    if (n === MAX_CARDS) return;
+    MAX_CARDS = n;
+    // Trim surplus DOM nodes immediately
+    while (cardsRow.children.length > MAX_CARDS) cardsRow.removeChild(cardsRow.lastChild);
+}
+
+// ── TX grid sizing ─────────────────────────────────────────────────
+
+function resizeGrid() {
+    const wrap = txGrid.parentElement;
+    const W = wrap.clientWidth  - 20;
+    const H = wrap.clientHeight - 20;
+    if (W <= 0 || H <= 0) return;
+    const gap = 3;
+    let size = Math.floor(Math.sqrt((W * H) / MAX_BLOCKS) - gap);
+    size = Math.max(10, size);
+    const cols = Math.floor((W + gap) / (size + gap));
+    const rows = Math.floor((H + gap) / (size + gap));
+    const n    = cols * rows;
+    txGrid.style.gridTemplateColumns = `repeat(${cols}, ${size}px)`;
+    txGrid.style.gridAutoRows        = `${size}px`;
+    if (n !== MAX_BLOCKS) {
+        MAX_BLOCKS = n;
+        while (blocks.length > MAX_BLOCKS) blocks.shift();
+        while (txGrid.children.length > MAX_BLOCKS) txGrid.removeChild(txGrid.firstChild);
+    }
+}
+
+// ── Ledger cards ───────────────────────────────────────────────────
+
+function pushCard(c, animate) {
+    if (c.txs > maxTxsInWin) maxTxsInWin = c.txs;
+    cards.push(c);
+    cardsRow.querySelector('.latest')?.classList.remove('latest');
+    const pct = Math.round((c.txs / maxTxsInWin) * 100);
+    const div = document.createElement('div');
+    div.className = 'ledger-card latest';
+    div.style.animation = animate ? '' : 'none';
+    div.dataset.seq = c.seq;
+    div.innerHTML = `
+        <div class="c-seq">#${c.seq.toLocaleString()}</div>
+        <div class="c-bar"><div class="c-fill" style="width:${pct}%"></div></div>
+        <div class="c-row">
+            <span class="c-txs">${c.txs} txs</span>
+            <span class="c-ops">${c.ops} ops</span>
+        </div>
+        <div class="c-foot">
+            <span class="c-fail">${c.failed ? c.failed + ' failed' : ''}</span>
+            <span class="c-age" data-ts="${c.timestamp}"></span>
+        </div>`;
+    cardsRow.prepend(div);
+    while (cardsRow.children.length > MAX_CARDS) cardsRow.removeChild(cardsRow.lastChild);
+}
+
+setInterval(() => {
+    const now = Date.now();
+    document.querySelectorAll('.c-age[data-ts]').forEach(el => {
+        const s = Math.floor((now - new Date(el.dataset.ts).getTime()) / 1000);
+        el.textContent = s < 60 ? `${s}s ago` : `${Math.floor(s / 60)}m ago`;
+    });
+}, 1000);
+
+// ── Block helpers ──────────────────────────────────────────────────
+
+function makeBlock(category, hash) {
+    const div = document.createElement('div');
+    div.className = `tx-block ${category}`;
+    div.dataset.hash = hash;
+    div.addEventListener('mouseenter', onBlockEnter);
+    div.addEventListener('mouseleave', onBlockLeave);
+    div.addEventListener('mousemove',  onBlockMove);
+    return div;
+}
+
+// ── Group-based batch animation ────────────────────────────────────
+
+/**
+ * Animate current blocks out (rise + dissolve), then invoke cb.
+ */
+function fileAway(cb) {
+    const els = [...txGrid.children];
+    if (els.length === 0) { cb(); return; }
+    els.forEach(el => {
+        el.classList.remove('block-enter', 'block-init');
+        el.classList.add('block-exit');
+    });
+    setTimeout(cb, 300);
+}
+
+/**
+ * Render a batch of tx objects with staggered entrance animation.
+ */
+function showBatch(txs) {
+    txGrid.innerHTML = '';
+    blocks = [];
+    if (!txs || txs.length === 0) return;
+
+    resizeGrid();
+    const toShow = txs.slice(-MAX_BLOCKS);
+
+    // Spread stagger: aim for ~800ms total regardless of count
+    const spread  = Math.min(900, Math.max(180, toShow.length * 6));
+    const perStep = toShow.length > 1 ? spread / (toShow.length - 1) : 0;
+
+    toShow.forEach((tx, i) => {
+        blocks.push({ category: tx.category, hash: tx.hash });
+        const el = makeBlock(tx.category, tx.hash);
+        el.classList.add('block-enter');
+        el.style.animationDelay = `${Math.round(i * perStep)}ms`;
+        txGrid.appendChild(el);
+    });
+}
+
+/**
+ * Show historical data immediately (no dramatic animation).
+ */
+function showInit(txs) {
+    txGrid.innerHTML = '';
+    blocks = [];
+    resizeGrid();
+    const toShow = txs.slice(-MAX_BLOCKS);
+    toShow.forEach(tx => {
+        blocks.push({ category: tx.category, hash: tx.hash });
+        const el = makeBlock(tx.category, tx.hash);
+        el.classList.add('block-init');
+        txGrid.appendChild(el);
+    });
+}
+
+// ── Tooltip ────────────────────────────────────────────────────────
+
+const CAT_DISPLAY = {
+    payment:'PAYMENT', dex:'DEX', contract:'CONTRACT',
+    account:'ACCOUNT', failed:'FAILED', other:'OTHER',
+};
+
+function setTooltip(cat, catColor, rows) {
+    document.getElementById('tt-cat').textContent = cat;
+    document.getElementById('tt-cat').style.color = catColor;
+    rows.forEach(([label, value], i) => {
+        const n = i + 1;
+        document.getElementById(`tt-l${n}`).textContent = label;
+        document.getElementById(`tt-v${n}`).textContent = value;
+        if (i === 2) document.getElementById('tt-row3').style.display = label ? '' : 'none';
+    });
+}
+
+function onBlockEnter(e) {
+    const d = txMeta.get(e.target.dataset.hash);
+    if (d) {
+        setTooltip(
+            CAT_DISPLAY[d.category] || d.category,
+            CAT_COLORS[d.category]  || '#888',
+            [
+                ['hash',   d.hash.slice(0,10) + '…' + d.hash.slice(-8)],
+                ['ledger', '#' + d.ledger?.toLocaleString()],
+                ['ops',    d.op_count],
+            ]
+        );
+    }
+    tooltip.classList.add('show');
+    onBlockMove(e);
+}
+function onBlockLeave() { tooltip.classList.remove('show'); }
+function onBlockMove(e) {
+    tooltip.style.left = Math.min(e.clientX + 14, window.innerWidth  - tooltip.offsetWidth  - 8) + 'px';
+    tooltip.style.top  = Math.max(8,              e.clientY - tooltip.offsetHeight - 8)           + 'px';
+}
+
+// ── Feed ───────────────────────────────────────────────────────────
+
+function addFeed(badgeCls, badgeText, body, time) {
+    const div = document.createElement('div');
+    div.className = 'event';
+    div.innerHTML = `
+        <div class="ev-top">
+            <span class="badge ${badgeCls}">${badgeText}</span>
+            <span class="ev-time">${time}</span>
+        </div>
+        <div class="ev-body">${body}</div>`;
+    eventLog.insertBefore(div, eventLog.firstChild);
+    while (eventLog.children.length > MAX_FEED) eventLog.removeChild(eventLog.lastChild);
+    document.getElementById('feed-count').textContent = (++feedCount).toLocaleString() + ' events';
+}
+
+function fmtTime(ts) { return ts ? ts.slice(11,19) : ''; }
+function fmtHash(h)  { return h  ? h.slice(0,8) + '…' + h.slice(-6) : ''; }
+
+// ── Charts ─────────────────────────────────────────────────────────
+
+const chartTpsEl = document.getElementById('chart-tps');
+const chartCatEl = document.getElementById('chart-cat');
+const chartLedEl = document.getElementById('chart-led');
+const ctxTps = chartTpsEl.getContext('2d');
+const ctxCat = chartCatEl.getContext('2d');
+const ctxLed = chartLedEl.getContext('2d');
+
+function resizeCharts() {
+    for (const [el, id] of [[chartTpsEl,'wrap-tps'],[chartCatEl,'wrap-cat'],[chartLedEl,'wrap-led']]) {
+        const w = document.getElementById(id);
+        el.width  = w.clientWidth;
+        el.height = w.clientHeight;
+    }
+    drawAllCharts();
+}
+
+function drawAllCharts() { drawTpsChart(); drawCatChart(); drawLedChart(); }
+
+// TPS / OPS waveform
+function drawTpsChart() {
+    const W = chartTpsEl.width, H = chartTpsEl.height;
+    if (!W || !H) return;
+    ctxTps.clearRect(0, 0, W, H);
+    const p = { t:10, r:10, b:20, l:36 };
+    const cW = W - p.l - p.r, cH = H - p.t - p.b;
+    const data = [
+        ...Array(Math.max(0, TPS_LEN - tpsHistory.length)).fill({tps:0,ops:0}),
+        ...tpsHistory,
+    ];
+    const maxV = Math.max(...data.map(d => Math.max(d.tps, d.ops)), 0.5);
+    const yOf  = v => p.t + cH - (v / maxV) * cH;
+    const xOf  = i => p.l + (i / (data.length - 1)) * cW;
+
+    // Grid
+    ctxTps.strokeStyle = 'rgba(255,255,255,0.045)';
+    ctxTps.lineWidth = 1;
+    for (let i = 0; i <= 3; i++) {
+        const y = p.t + (cH / 3) * i;
+        ctxTps.beginPath(); ctxTps.moveTo(p.l, y); ctxTps.lineTo(p.l + cW, y); ctxTps.stroke();
+    }
+    // Time tick markers
+    ctxTps.strokeStyle = 'rgba(255,255,255,0.025)';
+    for (let t = 15; t < TPS_LEN; t += 15) {
+        const x = xOf(TPS_LEN - 1 - (TPS_LEN - 1 - t));
+        ctxTps.beginPath(); ctxTps.moveTo(x, p.t); ctxTps.lineTo(x, p.t + cH); ctxTps.stroke();
+    }
+
+    function plotSeries(key, hex) {
+        const pts = data.map((d, i) => ({ x: xOf(i), y: yOf(d[key]) }));
+
+        // Area
+        const grad = ctxTps.createLinearGradient(0, p.t, 0, p.t + cH);
+        grad.addColorStop(0, hex + '22');
+        grad.addColorStop(1, hex + '00');
+        ctxTps.beginPath();
+        ctxTps.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length - 1; i++) {
+            const mx = (pts[i].x + pts[i+1].x) / 2;
+            const my = (pts[i].y + pts[i+1].y) / 2;
+            ctxTps.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
+        }
+        ctxTps.lineTo(pts[pts.length-1].x, pts[pts.length-1].y);
+        ctxTps.lineTo(pts[pts.length-1].x, p.t + cH);
+        ctxTps.lineTo(pts[0].x, p.t + cH);
+        ctxTps.closePath();
+        ctxTps.fillStyle = grad;
+        ctxTps.fill();
+
+        // Line
+        ctxTps.save();
+        ctxTps.shadowColor = hex; ctxTps.shadowBlur = 6;
+        ctxTps.beginPath();
+        ctxTps.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length - 1; i++) {
+            const mx = (pts[i].x + pts[i+1].x) / 2;
+            const my = (pts[i].y + pts[i+1].y) / 2;
+            ctxTps.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
+        }
+        ctxTps.lineTo(pts[pts.length-1].x, pts[pts.length-1].y);
+        ctxTps.strokeStyle = hex; ctxTps.lineWidth = 1.5; ctxTps.stroke();
+        ctxTps.restore();
+
+        // Live dot
+        ctxTps.save();
+        ctxTps.shadowColor = hex; ctxTps.shadowBlur = 10;
+        ctxTps.beginPath();
+        ctxTps.arc(pts[pts.length-1].x, pts[pts.length-1].y, 2.5, 0, Math.PI * 2);
+        ctxTps.fillStyle = '#fff'; ctxTps.fill();
+        ctxTps.restore();
+    }
+
+    plotSeries('ops', '#e8a53a');
+    plotSeries('tps', '#3ec98a');
+
+    // Labels
+    ctxTps.font = `9px 'JetBrains Mono', monospace`;
+    ctxTps.fillStyle = 'rgba(96,96,160,.7)';
+    ctxTps.textAlign = 'right';
+    ctxTps.fillText(maxV.toFixed(1), p.l - 3, p.t + 5);
+    ctxTps.fillText('0', p.l - 3, p.t + cH + 3);
+    ctxTps.fillStyle = 'rgba(96,96,160,.35)';
+    ctxTps.textAlign = 'left';
+    ctxTps.fillText('60s', p.l, p.t + cH + 14);
+    ctxTps.textAlign = 'right';
+    ctxTps.fillText('now', p.l + cW, p.t + cH + 14);
+}
+
+// Category donut
+let catSegments   = [];  // [{cat, color, a0, a1, count}] for hit-testing
+let hoveredCatSeg = null;
+
+function drawCatChart(highlightCat) {
+    const W = chartCatEl.width, H = chartCatEl.height;
+    if (!W || !H) return;
+    ctxCat.clearRect(0, 0, W, H);
+
+    const counts = {};
+    for (const b of blocks) counts[b.category] = (counts[b.category] || 0) + 1;
+    const total = Object.values(counts).reduce((a, b) => a + b, 0);
+
+    const cx = W / 2, cy = H / 2;
+    const r  = Math.min(W, H) * 0.36;
+    const ri = r * 0.52;
+
+    if (total === 0) {
+        ctxCat.beginPath(); ctxCat.arc(cx, cy, (r+ri)/2, 0, Math.PI*2);
+        ctxCat.lineWidth = r - ri;
+        ctxCat.strokeStyle = 'rgba(255,255,255,0.05)'; ctxCat.stroke();
+        return;
+    }
+
+    const cats = Object.entries(counts).filter(([,v]) => v > 0);
+    const gap  = 0.04;
+    let   ang  = -Math.PI / 2;
+    catSegments = [];
+
+    cats.forEach(([cat, count]) => {
+        const sweep  = (count / total) * Math.PI * 2 - gap;
+        if (sweep <= 0) return;
+        const color  = CAT_COLORS[cat];
+        const a0     = ang + gap / 2, a1 = a0 + sweep, mid = a0 + sweep / 2;
+        const isHit  = cat === highlightCat;
+        const outerR = isHit ? r * 1.1 : r;
+
+        catSegments.push({ cat, color, a0, a1, count });
+
+        ctxCat.save();
+        ctxCat.shadowColor = color;
+        ctxCat.shadowBlur  = isHit ? 14 : 5;
+        ctxCat.beginPath();
+        ctxCat.arc(cx, cy, outerR, a0, a1);
+        ctxCat.arc(cx, cy, ri, a1, a0, true);
+        ctxCat.closePath();
+        ctxCat.fillStyle = isHit ? color : color + 'cc';
+        ctxCat.fill();
+        ctxCat.restore();
+
+        if (count / total > 0.1) {
+            const lx = cx + Math.cos(mid) * (outerR + 9);
+            const ly = cy + Math.sin(mid) * (outerR + 9);
+            ctxCat.fillStyle    = color;
+            ctxCat.font         = `bold 8px 'JetBrains Mono', monospace`;
+            ctxCat.textAlign    = lx < cx ? 'right' : 'left';
+            ctxCat.textBaseline = 'middle';
+            ctxCat.fillText(CAT_LABELS[cat] || cat.toUpperCase(), lx, ly);
+        }
+        ang += sweep + gap;
+    });
+
+    // Center labels — vertically centered as a two-line block
+    const numSz  = Math.round(ri * 0.52);
+    const lblSz  = Math.round(ri * 0.27);
+    const lineGap = 3;
+    const totalH = numSz + lineGap + lblSz;
+    const numY   = cy - totalH / 2 + numSz / 2;
+    const lblY   = numY + numSz / 2 + lineGap + lblSz / 2;
+
+    ctxCat.textAlign = 'center'; ctxCat.textBaseline = 'middle';
+    ctxCat.fillStyle = 'rgba(238,238,248,.92)';
+    ctxCat.font = `600 ${numSz}px 'JetBrains Mono', monospace`;
+    ctxCat.fillText(total > 9999 ? (total/1000).toFixed(0)+'k' : total.toLocaleString(), cx, numY);
+    ctxCat.fillStyle = 'rgba(96,96,160,.55)';
+    ctxCat.font = `${lblSz}px 'Chakra Petch', sans-serif`;
+    ctxCat.fillText('TXS', cx, lblY);
+    ctxCat.textBaseline = 'alphabetic';
+}
+
+// Donut hover
+chartCatEl.addEventListener('mousemove', e => {
+    const rect = chartCatEl.getBoundingClientRect();
+    const mx   = (e.clientX - rect.left) * (chartCatEl.width  / rect.width);
+    const my   = (e.clientY - rect.top)  * (chartCatEl.height / rect.height);
+    const cx   = chartCatEl.width  / 2;
+    const cy   = chartCatEl.height / 2;
+    const r    = Math.min(chartCatEl.width, chartCatEl.height) * 0.36;
+    const ri   = r * 0.52;
+    const dx   = mx - cx, dy = my - cy;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+
+    if (dist < ri || dist > r * 1.15) {
+        if (hoveredCatSeg) { hoveredCatSeg = null; drawCatChart(null); }
+        tooltip.classList.remove('show');
+        return;
+    }
+
+    // Normalise angle to match segment range (starts at -π/2, goes clockwise)
+    let a = Math.atan2(dy, dx);
+    if (a < -Math.PI / 2) a += Math.PI * 2;
+
+    const seg = catSegments.find(s => a >= s.a0 && a <= s.a1);
+    if (!seg) {
+        if (hoveredCatSeg) { hoveredCatSeg = null; drawCatChart(null); }
+        tooltip.classList.remove('show');
+        return;
+    }
+    if (seg.cat !== hoveredCatSeg) {
+        hoveredCatSeg = seg.cat;
+        drawCatChart(seg.cat);
+    }
+    const tot = catSegments.reduce((s, x) => s + x.count, 0);
+    setTooltip(
+        CAT_DISPLAY[seg.cat] || seg.cat,
+        seg.color,
+        [
+            ['txs',   seg.count.toLocaleString()],
+            ['share', Math.round((seg.count / tot) * 100) + '%'],
+            ['', ''],
+        ]
+    );
+    tooltip.classList.add('show');
+    tooltip.style.left = Math.min(e.clientX + 14, window.innerWidth  - tooltip.offsetWidth  - 8) + 'px';
+    tooltip.style.top  = Math.max(8,              e.clientY - tooltip.offsetHeight - 8)           + 'px';
+});
+
+chartCatEl.addEventListener('mouseleave', () => {
+    if (hoveredCatSeg) { hoveredCatSeg = null; drawCatChart(null); }
+    tooltip.classList.remove('show');
+});
+
+// Ledger throughput bars
+function drawLedChart() {
+    const W = chartLedEl.width, H = chartLedEl.height;
+    if (!W || !H || cards.length === 0) return;
+    ctxLed.clearRect(0, 0, W, H);
+
+    const recent = cards.slice(-10);
+    const maxTxs = Math.max(...recent.map(l => l.txs + (l.failed||0)), 1);
+    const p = { t:8, r:6, b:18, l:6 };
+    const cW = W - p.l - p.r, cH = H - p.t - p.b;
+    const n  = recent.length;
+    const gap = 2;
+    const barW = Math.max(2, Math.floor((cW - (n-1)*gap) / n));
+
+    recent.forEach((l, i) => {
+        const total    = l.txs + (l.failed||0);
+        const isLatest = i === n - 1;
+        const alpha    = .3 + (total / maxTxs) * .7;
+        const x        = p.l + i * (barW + gap);
+
+        if (l.txs > 0) {
+            const bH  = Math.max(1, (l.txs / maxTxs) * cH);
+            const gr  = ctxLed.createLinearGradient(0, p.t+cH-bH, 0, p.t+cH);
+            const col = isLatest ? `rgba(34,211,238,${alpha})` : `rgba(91,142,245,${alpha*.8})`;
+            gr.addColorStop(0, col);
+            gr.addColorStop(1, col.replace(/[\d.]+\)$/, `${alpha*.3})`));
+            ctxLed.save();
+            if (isLatest) { ctxLed.shadowColor = 'var(--live)'; ctxLed.shadowBlur = 10; }
+            ctxLed.fillStyle = gr;
+            ctxLed.fillRect(x, p.t+cH-bH, barW, bH);
+            ctxLed.restore();
+        }
+        if (l.failed > 0) {
+            const fH = Math.max(1, (l.failed/maxTxs)*cH);
+            const tH = (l.txs/maxTxs)*cH;
+            ctxLed.fillStyle = `rgba(232,122,74,.7)`;
+            ctxLed.fillRect(x, p.t+cH-tH-fH, barW, fH);
+        }
+    });
+
+    ctxLed.font = `9px 'JetBrains Mono', monospace`;
+    ctxLed.fillStyle = 'rgba(96,96,160,.45)';
+    ctxLed.textAlign = 'left';
+    ctxLed.fillText(maxTxs + ' tx', p.l, p.t + 8);
+    ctxLed.fillStyle = 'rgba(96,96,160,.3)';
+    ctxLed.fillText('older', p.l, p.t + cH + 14);
+    ctxLed.textAlign = 'right';
+    ctxLed.fillText('now', p.l + cW, p.t + cH + 14);
+}
+
+// ── Message handlers ───────────────────────────────────────────────
+
+function handleInit(s) {
+    // Populate TPS history so the chart shows real data immediately
+    if (s.tps_history && s.tps_history.length > 0) {
+        tpsHistory = s.tps_history;
+    }
+
+    updateMaxCards();
+    cardsRow.innerHTML = '';
+    cards = [];
+    maxTxsInWin = Math.max(...(s.ledgers||[]).map(l => l.txs), 1);
+    for (const l of (s.ledgers||[]).slice(-MAX_CARDS)) pushCard(l, false);
+
+    const txs = s.transactions || [];
+    for (const t of txs) txMeta.set(t.hash, t);
+    showInit(txs);
+
+    if (s.current_ledger) document.getElementById('s-ledger').textContent = s.current_ledger.toLocaleString();
+    applyStats(s.stats || {});
+    resizeCharts();
+}
+
+const BADGE_MAP = { payment:'PAY', dex:'DEX', contract:'CTR', account:'ACC', failed:'FAIL', other:'OTH' };
+
+function handleLedgerConsensus(d) {
+    document.getElementById('s-ledger').textContent = d.slot.toLocaleString();
+    pushCard({ seq:d.slot, txs:d.txs, failed:d.failed, ops:d.ops, timestamp:d.timestamp }, true);
+    addFeed('LEDGER', 'LEDGER',
+        `<em>#${d.slot.toLocaleString()}</em> &middot; ${d.txs} txs &middot; ${d.ops} ops`
+        + (d.failed ? ` &middot; <span style="color:var(--orange)">${d.failed} failed</span>` : ''),
+        fmtTime(d.timestamp));
+
+    // Begin collecting batch for this ledger
+    batchLedger  = d.slot;
+    pendingBatch = [];
+
+    // File away current blocks, then show new batch after collection window
+    clearTimeout(batchTimer);
+    fileAway(() => {
+        // Give tx events ~130ms to accumulate after grid clears
+        batchTimer = setTimeout(() => {
+            showBatch(pendingBatch);
+            drawCatChart();
+            drawLedChart();
+        }, 130);
+    });
+}
+
+function handleTx(d) {
+    txMeta.set(d.hash, d);
+    if (txMeta.size > 1000) {
+        let n = 0;
+        for (const k of txMeta.keys()) { txMeta.delete(k); if (++n >= 150) break; }
+    }
+
+    // Accumulate for current batch
+    if (d.ledger === batchLedger) pendingBatch.push(d);
+
+    // Feed
+    const badge = BADGE_MAP[d.category] || 'OTH';
+    addFeed(badge, badge,
+        `<em>${fmtHash(d.hash)}</em> &middot; ${d.op_count} op${d.op_count !== 1 ? 's' : ''}`,
+        fmtTime(d.timestamp));
+}
+
+function handleStats(d) {
+    document.getElementById('s-tps').textContent = d.tps         ?? '0.0';
+    document.getElementById('s-ops').textContent = d.ops_per_sec ?? '0.0';
+    const avg = d.ledgers_closed > 0 ? Math.round(d.txs_total / d.ledgers_closed) : '—';
+    document.getElementById('s-txs').textContent = avg;
+    tpsHistory.push({ tps: parseFloat(d.tps)||0, ops: parseFloat(d.ops_per_sec)||0 });
+    if (tpsHistory.length > TPS_LEN) tpsHistory.shift();
+    drawTpsChart();
+}
+
+function applyStats(s) {
+    const avg = s.ledgers_closed > 0 ? Math.round(s.txs_total / s.ledgers_closed) : '—';
+    document.getElementById('s-txs').textContent = avg;
+}
+
+// ── WebSocket ──────────────────────────────────────────────────────
+
+function connect() {
+    const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const ws = new WebSocket(`${proto}//${location.host}/ws`);
+    ws.onopen  = () => document.getElementById('disconnected').classList.remove('show');
+    ws.onclose = () => { document.getElementById('disconnected').classList.add('show'); setTimeout(connect, 2000); };
+    ws.onerror = () => {};
+    ws.onmessage = e => {
+        const d = JSON.parse(e.data);
+        if      (d.type === 'init')             handleInit(d.state);
+        else if (d.type === 'ledger_consensus') handleLedgerConsensus(d);
+        else if (d.type === 'tx')               handleTx(d);
+        else if (d.type === 'stats')            handleStats(d);
+    };
+}
+
+// ── Boot ───────────────────────────────────────────────────────────
+
+// ResizeObserver keeps the tx grid, charts, and card count in sync
+const ro = new ResizeObserver(() => { resizeGrid(); resizeCharts(); updateMaxCards(); });
+ro.observe(document.querySelector('.tx-wrap'));
+ro.observe(document.querySelector('.charts-row'));
+ro.observe(document.querySelector('.cards-scroll'));
+
+window.addEventListener('resize', () => { resizeGrid(); resizeCharts(); updateMaxCards(); });
+resizeGrid();
+resizeCharts();
+updateMaxCards();
+connect();
+</script>
+</body>
+</html>
