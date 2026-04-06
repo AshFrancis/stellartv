@@ -56,8 +56,7 @@ try:
         'CreatePassiveSellOffer': 'dex',
         'LiquidityPoolDeposit': 'dex',
         'LiquidityPoolWithdraw': 'dex',
-        # Smart contracts
-        'InvokeHostFunction': 'contract',
+        # Smart contracts (non-invoke)
         'UploadContractWasm': 'contract',
         'RestoreFootprint': 'contract',
         'ExtendFootprintTTL': 'contract',
@@ -81,8 +80,25 @@ try:
 
     _NETWORK = 'Public Global Stellar Network ; September 2015'
 
+    # SEP-41 token interface — InvokeHostFunction calls using these function names
+    # are SAC (Stellar Asset Contract) token ops, not general smart contract calls.
+    _TOKEN_FNS = frozenset({
+        'transfer', 'transfer_from', 'approve', 'mint', 'burn',
+        'clawback', 'set_admin', 'set_authorized',
+    })
+
     _decode_errors    = 0
     _unknown_op_types = {}
+    _fn_counts        = {}   # contract function name → call count (for diagnostics)
+
+    def _invoke_fn_name(op):
+        """Extract the called function name from an InvokeHostFunction op, or None."""
+        try:
+            # Works for invoke_contract type; raises AttributeError for create/upload.
+            return op.host_function.invoke_contract.function_name.sc_symbol \
+                     .decode('utf-8', errors='replace')
+        except Exception:
+            return None
 
     def decode_tx(xdr_str):
         """Returns (category, op_count) for a transaction envelope XDR string."""
@@ -90,8 +106,7 @@ try:
         if not xdr_str:
             return 'other', 0
         try:
-            # Try classic transaction first; fee bump (envelope type 5) needs a
-            # different class — that was causing most 'other' categorisations.
+            # Fee bump transactions (envelope type 5) need a different parser.
             try:
                 te = _TE.from_xdr(xdr_str, _NETWORK)
                 tx = te.transaction
@@ -105,7 +120,19 @@ try:
             n = len(ops_list)
             for op in ops_list:
                 name = type(op).__name__
-                cat  = _CATEGORY_MAP.get(name)
+
+                if name == 'InvokeHostFunction':
+                    fn  = _invoke_fn_name(op)
+                    key = fn or '(other)'
+                    _fn_counts[key] = _fn_counts.get(key, 0) + 1
+                    total = sum(_fn_counts.values())
+                    if total in (500, 2000) or total % 10000 == 0:
+                        top = sorted(_fn_counts.items(), key=lambda x: -x[1])[:10]
+                        print('Top contract fn names (%d calls): %s' % (
+                            total, ', '.join('%s=%d' % kv for kv in top)), flush=True)
+                    return ('payment' if fn in _TOKEN_FNS else 'contract'), n
+
+                cat = _CATEGORY_MAP.get(name)
                 if cat:
                     return cat, n
                 if name not in _unknown_op_types:
